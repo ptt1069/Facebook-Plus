@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       ipa_url:
-        description: "Direct download URL to the decrypted Facebook IPA"
+        description: "Direct download URL to the decrypted Facebook IPA, or release:<draft release name> on this repo"
         default: ""
         required: true
         type: string
@@ -54,9 +54,25 @@ jobs:
           exclude_inputs: display_name,bundle_id
 
       - name: Download and validate IPA
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IPA_URL: ${{ inputs.ipa_url }}
         run: |
           mkdir -p test
-          wget "${{ inputs.ipa_url }}" --no-verbose -O test/com.facebook.Facebook.ipa
+          if [[ "$IPA_URL" == release:* ]]; then
+            # "release:<name>" = take the .ipa attached to the (draft) release
+            # with that name on this repository. Drafts are private to the owner.
+            rel_name="${IPA_URL#release:}"
+            asset_url=$(gh api --paginate "repos/${{ github.repository }}/releases" \
+              --jq ".[] | select(.name == \"$rel_name\") | .assets[] | select(.name | ascii_downcase | endswith(\".ipa\")) | .url" | head -n1)
+            if [ -z "$asset_url" ]; then
+              echo "::error::No .ipa asset found on release named '$rel_name'."
+              exit 1
+            fi
+            curl -fL --no-progress-meter -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" "$asset_url" -o test/com.facebook.Facebook.ipa
+          else
+            wget "$IPA_URL" --no-verbose -O test/com.facebook.Facebook.ipa
+          fi
 
           file_type=$(file --mime-type -b test/com.facebook.Facebook.ipa)
           if [[ "$file_type" != "application/x-ios-app" && "$file_type" != "application/zip" ]]; then
