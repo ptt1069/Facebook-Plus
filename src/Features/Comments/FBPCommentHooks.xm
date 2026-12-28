@@ -110,6 +110,73 @@
 
 %end // FBPReelsProductTag
 
+#pragma mark - Reels affiliate link card (Issue #12)
+
+// The card above the author's name: a product, and the shop it is sold on. The
+// plugin that draws it asks these two whether the Reel has one, the creator's
+// own link first and then a product Facebook picked. NO is every other Reel.
+%group FBPReelsAffiliateCard
+
+%hook FBShortsAffiliateLinkAttachmentEligibilityHelper
+
++ (BOOL)isAffiliateCTARenderingWithSocketFragment:(id)fragment
+                                          toolbox:(id)toolbox
+                                     playerOrigin:(id)origin {
+    BOOL shown = %orig;
+    if (!shown || !FBPEnabled(FBPKeyNoCommentProductBanner)) return shown;
+    FBPTraceFire("reels.AffiliateLinkAttachment.creatorLink.suppressed");
+    return NO;
+}
+
++ (BOOL)isRecPillRenderingWithSocketFragment:(id)fragment
+                                   awareness:(id)awareness
+                                     toolbox:(id)toolbox {
+    BOOL shown = %orig;
+    if (!shown || !FBPEnabled(FBPKeyNoCommentProductBanner)) return shown;
+    FBPTraceFire("reels.AffiliateLinkAttachment.recommended.suppressed");
+    return NO;
+}
+
+%end
+
+%end // FBPReelsAffiliateCard
+
+// Pausing the Reel brings its own surfaces, asked for separately: disassembled,
+// the gate below the "Shop now" one calls neither method above, so hiding the
+// card while the Reel plays leaves both standing. The two ...Enabled ones read a
+// mobile config and nothing about the Reel, so NO there is the state of every
+// account Facebook has not given the feature to, which is most of them.
+%group FBPReelsAffiliatePause
+
+%hook FBShortsAffiliateLinkAttachmentEligibilityHelper
+
++ (BOOL)isShopNowOnPauseEligibleWithSocketFragment:(id)fragment
+                                           toolbox:(id)toolbox
+                                      playerOrigin:(id)origin {
+    BOOL shown = %orig;
+    if (!shown || !FBPEnabled(FBPKeyNoCommentProductBanner)) return shown;
+    FBPTraceFire("reels.AffiliateLinkAttachment.shopNowOnPause.suppressed");
+    return NO;
+}
+
++ (BOOL)isShopNowOnPauseEnabledWithToolbox:(id)toolbox {
+    BOOL shown = %orig;
+    if (!shown || !FBPEnabled(FBPKeyNoCommentProductBanner)) return shown;
+    FBPTraceFire("reels.AffiliateLinkAttachment.shopNowOnPause.disabled");
+    return NO;
+}
+
++ (BOOL)isProductTagOnPauseEnabledWithToolbox:(id)toolbox {
+    BOOL shown = %orig;
+    if (!shown || !FBPEnabled(FBPKeyNoCommentProductBanner)) return shown;
+    FBPTraceFire("reels.AffiliateLinkAttachment.productTagOnPause.disabled");
+    return NO;
+}
+
+%end
+
+%end // FBPReelsAffiliatePause
+
 #pragma mark - Page video post affiliate / product banner (Issue #13)
 
 // Video posts on Pages marked "Commission eligible" show a product banner under
@@ -405,6 +472,26 @@ void FBPInitCommentHooks(void) {
         FBPLogOnce(@"reels: creator-storefront product-tag gate installed");
     } else {
         FBPLogOnce(@"reels: FBShortsCreatorStorefrontProductTagResolver not found");
+    }
+
+    Class affiliate = objc_getClass("FBShortsAffiliateLinkAttachmentEligibilityHelper");
+    if ([affiliate respondsToSelector:@selector(isAffiliateCTARenderingWithSocketFragment:toolbox:playerOrigin:)] &&
+        [affiliate respondsToSelector:@selector(isRecPillRenderingWithSocketFragment:awareness:toolbox:)]) {
+        FBP_ONCE(gReelsAffiliateCard) { %init(FBPReelsAffiliateCard); }
+        FBPLogOnce(@"reels: affiliate link card gate installed");
+    } else {
+        FBPLogOnce(@"reels: FBShortsAffiliateLinkAttachmentEligibilityHelper not found — affiliate card not hidden");
+    }
+
+    // Gated apart from the card above, so a renamed selector here cannot take
+    // that fix down with it.
+    if ([affiliate respondsToSelector:@selector(isShopNowOnPauseEligibleWithSocketFragment:toolbox:playerOrigin:)] &&
+        [affiliate respondsToSelector:@selector(isShopNowOnPauseEnabledWithToolbox:)] &&
+        [affiliate respondsToSelector:@selector(isProductTagOnPauseEnabledWithToolbox:)]) {
+        FBP_ONCE(gReelsAffiliatePause) { %init(FBPReelsAffiliatePause); }
+        FBPLogOnce(@"reels: affiliate pause card gate installed");
+    } else {
+        FBPLogOnce(@"reels: affiliate pause selectors not found — pause card not hidden");
     }
 
     // Video post affiliate/product banner layout collapse (Issue #13).

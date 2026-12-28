@@ -56,6 +56,7 @@ extern NSString *const FBPKeyNoSuggestedPages;  // Remove "suggested pages for y
 extern NSString *const FBPKeyNoSurveys;         // Remove "are you interested in this post?" surveys
 extern NSString *const FBPKeyNoAILabels;        // Hide the "made with AI" badge
 extern NSString *const FBPKeyKeepFeedPosition;  // Come back to the feed where you left it
+extern NSString *const FBPKeyStartupFeeds;      // Open the Feeds page, newest first, at launch
 extern NSString *const FBPKeyNoSeenPosts;       // Keep posts already scrolled past out of the feed
 extern NSString *const FBPKeyNoAutoRefresh;     // Serve the feed that was left, not a fresh one
 extern NSString *const FBPKeyNoTelemetry;       // Hold back the background ad and usage reports
@@ -99,9 +100,11 @@ extern NSString *const FBPKeyOLEDDividers;      // Show the faint post separator
 extern NSString *const FBPKeyHideSidebarUpgrades;     // Hide the "Upgrades" row in the left menu
 extern NSString *const FBPKeyHideSidebarAlsoFromMeta; // Hide the "Also from Meta" row in the left menu
 extern NSString *const FBPKeyGlassTabBar;       // Liquid glass behind the floating tab bar (iOS 26+)
+extern NSString *const FBPKeyHideReelsTab;      // Take the Reels / Video tab out of the tab bar
+extern NSString *const FBPKeyGlassNavBar;       // Facebook's own floating glass navigation bar on the feed (iOS 26+)
 extern NSString *const FBPKeyDisableHDR;        // Force SDR rendering (clamp HDR photos and video)
 extern NSString *const FBPKeyFont;              // Chosen UI font family ("" / unset = original)
-extern NSString *const FBPKeyFontScale;         // Custom-font size multiplier ("" / unset = 1.0)
+extern NSString *const FBPKeyFontScale;         // Text size multiplier, any font ("" / unset = 1.0)
 
 // Facebook Plus
 extern NSString *const FBPKeyMetaPlus;          // Unlock paid subscriber benefits for preview
@@ -138,6 +141,7 @@ extern NSString *const FBPKeyLogKeychain;
 extern NSString *const FBPKeyNotifyUpdates;
 extern NSString *const FBPKeyAutoClearCache;    // Sweep the caches on every launch
 extern NSString *const FBPKeyCacheSchedule;     // Sweep on a UTC schedule instead: "off", "12" or "24" hours
+extern NSString *const FBPKeyForceMaxQuality;   // Play every video at the tallest rung its ladder carries
 extern NSString *const FBPKeyLanguage;          // In-tweak UI language ("" = English/Base, "fr", …)
 
 extern NSString *const FBPKeyIntroduced;        // Onboarding has been shown

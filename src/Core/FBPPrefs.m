@@ -45,6 +45,7 @@ static NSString *const kSuiteName = @"com.shajon.fbplus";
         FBPKeyNoSurveys        : @YES,
         FBPKeyNoAILabels       : @YES,
         FBPKeyKeepFeedPosition : @YES,
+        FBPKeyStartupFeeds     : @NO,
         // On at the owner's choice. Facebook's seen store is capped, so older
         // posts come back; a run cap keeps an all-seen page from rendering empty.
         FBPKeyNoSeenPosts      : @YES,
@@ -68,9 +69,9 @@ static NSString *const kSuiteName = @"com.shajon.fbplus";
         FBPKeyStoryDownloaderEnabled : @YES,
         FBPKeyDownloadQualityPicker : @YES,
         FBPKeyReelsHideOverlay : @YES,
-        FBPKeyReelsPiPEnabled  : @NO,
+        FBPKeyReelsPiPEnabled  : @YES,
         FBPKeyReelsHideSeekBar : @YES,
-        FBPKeyReelsCinema      : @NO,
+        FBPKeyReelsCinema      : @YES,
         FBPKeyAnonymousStories : @YES,
         FBPKeyNoAutoNext       : @YES,
         FBPKeyFeedLike         : @YES,
@@ -81,6 +82,10 @@ static NSString *const kSuiteName = @"com.shajon.fbplus";
         FBPKeyHideSidebarUpgrades     : @YES,
         FBPKeyHideSidebarAlsoFromMeta : @YES,
         FBPKeyGlassTabBar      : @YES,
+        // Off: an update must not take a tab away from someone who uses it.
+        FBPKeyHideReelsTab     : @NO,
+        // Off: a bar Facebook has not finished rolling out, so it is asked for.
+        FBPKeyGlassNavBar      : @NO,
         // On: Facebook drives the display's EDR headroom for an HDR reel, so
         // the video is brighter in the app than in the picture-in-picture
         // window, and leaving and re-entering the app swings the brightness
@@ -114,6 +119,7 @@ static NSString *const kSuiteName = @"com.shajon.fbplus";
         // A day is enough to keep the caches from growing without throwing
         // away what the app just prefetched.
         FBPKeyCacheSchedule    : @"24",
+        FBPKeyForceMaxQuality  : @YES,
         FBPKeyIntroduced       : @NO,
     };
 }

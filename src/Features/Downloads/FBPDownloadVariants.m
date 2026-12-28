@@ -367,7 +367,7 @@ FBPDownloadMergeDashLadder(id item,
     for (FBPDashRepresentation *representation in manifest.videoRepresentations) {
         // The rung's own number: its shorter frame edge, falling back to
         // FBQualityLabel. Used for ordering and for the refresher's fallback
-        // match, never for deciding whether two rungs are the same one.
+        // match.
         NSInteger rank = representation.qualityRank;
 
         // A rung the manifest never named, with no dimensions either, is named
@@ -376,11 +376,11 @@ FBPDownloadMergeDashLadder(id item,
         if (label.length == 0) label = FBPDownloadBitRateTitle(representation.bandwidth);
         if (label.length == 0) label = FBPL(@"download.quality.original");
 
-        // Second guard against showing one rung twice, keyed on the row's text
-        // and NOT on `rank`: Facebook encodes several rungs at one resolution,
-        // so keying on the number would throw three of four away. Only DASH rows
-        // enter `covered` — a progressive row claims no rung, so it can never
-        // hide a representation.
+        // Second guard against showing one rung twice. The reader has already
+        // collapsed the ladder to one rung per frame size, so this only catches
+        // a document that named two of them the same. Only DASH rows enter
+        // `covered` — a progressive row claims no rung, so it can never hide a
+        // representation.
         NSString *key = label.lowercaseString;
         if ([covered containsObject:key]) continue;
         [covered addObject:key];
@@ -422,11 +422,8 @@ FBPDownloadMergeDashLadder(id item,
         [ranked addObject:variant];
     }
 
-    // Deliberately not re-sorted. -videoRepresentations arrives best-first by
-    // (rank, label number, bitrate), which is more than this loop knows — a
-    // sort on `pixelHeight` alone would tie Meta's four 1280x720 CRF rungs and
-    // then reorder them by bitrate, losing the label ordering the manifest had
-    // already worked out.
+    // Deliberately not re-sorted: -videoRepresentations already arrives
+    // best-first.
 
     // Not one rung survived — an all-VP9 manifest, or nothing with a fetchable
     // BaseURL. Dropping the progressive pair for a ladder that turned out empty
@@ -548,6 +545,38 @@ static NSString *FBPDownloadItemTitle(id item) {
     return [title copy];
 }
 
+/// FBPDownloadSafeObjectGetter's counterpart for a flag.
+static BOOL FBPDownloadSafeBoolGetter(id object, NSString *getterName) {
+    if (!object) return NO;
+
+    SEL selector = NSSelectorFromString(getterName);
+    Method method = class_getInstanceMethod(object_getClass(object), selector);
+    if (!method || method_getNumberOfArguments(method) != 2) return NO;
+
+    char returnType[8] = {0};
+    method_getReturnType(method, returnType, sizeof(returnType));
+    if (returnType[0] != _C_BOOL && returnType[0] != _C_CHR) return NO;
+
+    return ((BOOL (*)(id, SEL))objc_msgSend)(object, selector);
+}
+
+/// A broadcast still running, which no surface downloads: the file is written
+/// as it plays, so what came back would be however much had aired.
+///
+/// Read on device, -broadcastStatus is "LIVE" while a stream runs; the other
+/// values the binary carries are LIVE_STOPPED, SEAL_STARTED, PROCESSING and
+/// UNPUBLISHED, all finished. Hence the whole-string compare: LIVE_STOPPED
+/// begins with LIVE and must not match.
+BOOL FBPDownloadItemIsBroadcastingNow(id item) {
+    id status = FBPDownloadSafeObjectGetter(item, @"broadcastStatus");
+    if ([status isKindOfClass:NSString.class]) {
+        return [(NSString *)status isEqualToString:@"LIVE"];
+    }
+
+    // No status to read: this flag is YES only while the stream is running.
+    return FBPDownloadSafeBoolGetter(item, @"isLiveStreaming");
+}
+
 @implementation FBPDownloadSource
 
 - (instancetype)initWithItem:(id)item
@@ -612,10 +641,9 @@ static FBPDownloadVariant *FBPDownloadFreshenVariant(
         }
     }
     // Fallback for a title that moved: the rung number, but only when exactly
-    // one fresh row carries it. Several rows legitimately share a `pixelHeight`
-    // now — Meta's 480p/540p/640p/720p rungs are all 1280x720, so all four rank
-    // 720 — and taking the first of those would refresh the tapped row's URL
-    // with a *different* rung's, which is worse than letting it expire.
+    // one fresh row carries it. Taking the first of several would refresh the
+    // tapped row's URL with a *different* rung's, which is worse than letting
+    // it expire.
     if (!match && picked.pixelHeight > 0) {
         FBPDownloadVariant *only = nil;
         NSUInteger hits = 0;

@@ -9,6 +9,7 @@
 
 extern void FBPInitFeedHooks(void);
 extern void FBPInitFeedRestoreHooks(void);
+extern void FBPInitStartupFeedHooks(void);
 extern void FBPInitAILabelHooks(void);
 extern void FBPInitFeedSeenHooks(void);
 extern void FBPInitAIPostHooks(void);
@@ -29,11 +30,14 @@ extern void FBPInitStoryHooks(void);
 extern void FBPInitConfirmHooks(void);
 extern void FBPInitActionConfirm(void);
 extern void FBPInitChromeHooks(void);
+extern void FBPInitTabHideHooks(void);
+extern void FBPInitVideoQualityHooks(void);
 extern void FBPInitOLEDHooks(void);
 extern void FBPInitHDRHooks(void);
 extern void FBPInitPlusHooks(void);
 extern void FBPInitFontHooks(void);
 extern void FBPInitReelsDownloader(void);
+extern void FBPInitVideoPlayerDownloader(void);
 extern void FBPInitLinkHooks(void);
 extern void FBPInitLinkBridge(void);
 extern void FBPInitCallBlocker(void);
@@ -53,6 +57,7 @@ extern "C" void FBPVP9BridgePrewarm(void);
 static void FBPInstallHooks(void) {
     FBPInitFeedHooks();
     FBPInitFeedRestoreHooks();
+    FBPInitStartupFeedHooks();
     FBPInitAILabelHooks();
     FBPInitFeedSeenHooks();
     FBPInitAIPostHooks();
@@ -73,11 +78,14 @@ static void FBPInstallHooks(void) {
     FBPInitConfirmHooks();
     FBPInitActionConfirm();
     FBPInitChromeHooks();
+    FBPInitTabHideHooks();
+    FBPInitVideoQualityHooks();
     FBPInitOLEDHooks();
     FBPInitHDRHooks();
     FBPInitPlusHooks();
     FBPInitFontHooks();
     FBPInitReelsDownloader();
+    FBPInitVideoPlayerDownloader();
     FBPInitLinkHooks();
     FBPInitLinkBridge();
     FBPInitCallBlocker();
